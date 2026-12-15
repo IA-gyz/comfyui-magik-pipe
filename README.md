@@ -5,7 +5,7 @@ and restore them in their original order.
 
 ## Install
 
-Extract the `Magik_Pipe` directory into `ComfyUI/custom_nodes/`, restart ComfyUI,
+Extract the `comfyui-magik-pipe` directory into `ComfyUI/custom_nodes/`, restart ComfyUI,
 and refresh the browser. No additional dependencies are needed.
 Find both nodes under **Magik → Pipe**.
 
@@ -51,8 +51,20 @@ virtual pipe/reroute mechanisms are not verified.
 
 ## Verification
 
-Backend reference identity, ordering above nine inputs, invalid gaps, arbitrary
-return-type indices, and ComfyUI-style output merging are covered by the
-included test script. Frontend syntax and simulated graph connection/reload
-behavior are checked during development. A live ComfyUI installation is still
-needed to verify integration with your installed frontend version.
+Backend unit coverage (included `test_pipe.py`): reference identity and order
+across 24 inputs (including indices above nine), numeric sorting, gap and
+singleton rejection, foreign-payload rejection, wildcard input validation,
+and indexed wildcard return types.
+
+Source-level verification against ComfyUI 0.48.2: `merge_result_data`
+derives output flags from the actual returned tuple length when
+`OUTPUT_IS_LIST` is unset (a fixed flag tuple truncates to its length),
+`validate_node_input` explicitly supports the legacy `__ne__` wildcard used
+by `ANY`, `get_input_info` resolves dynamic `input_N` sockets through the
+optional schema, and the 0.48.2 frontend bundle exposes every graph API the
+extension uses, with standard reroutes still registered as type `Reroute`.
+
+Still unverified: live-browser socket synchronization with a specific
+frontend build, nested subgraph execution, and any virtual-connection reroute
+layer beyond standard `Reroute` nodes. A live ComfyUI installation is needed
+to confirm integration with your installed frontend version.
